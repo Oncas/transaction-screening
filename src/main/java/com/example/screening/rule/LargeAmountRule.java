@@ -14,7 +14,12 @@ public class LargeAmountRule implements FraudRule {
 
 	@Override
 	public Optional<RuleHit> check(Transaction transaction) {
-		return Optional.empty();
+		// compareTo, not equals: equals treats 10000 and 10000.00 as different
+		if (transaction.getAmount().compareTo(LIMIT) <= 0) {
+			return Optional.empty();
+		}
+		return Optional.of(new RuleHit("LARGE_AMOUNT",
+				"Amount " + transaction.getAmount() + " " + transaction.getCurrency() + " is over " + LIMIT));
 	}
 
 }
