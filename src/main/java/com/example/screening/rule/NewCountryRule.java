@@ -18,7 +18,13 @@ public class NewCountryRule implements FraudRule {
 
 	@Override
 	public Optional<RuleHit> check(Transaction transaction) {
-		return Optional.empty();
+		String accountId = transaction.getAccountId();
+		String country = transaction.getCountry();
+		if (!repository.existsByAccountId(accountId) || repository.existsByAccountIdAndCountry(accountId, country)) {
+			return Optional.empty();
+		}
+		return Optional.of(new RuleHit("NEW_COUNTRY",
+				"Account " + accountId + " has no earlier transactions from " + country));
 	}
 
 }
