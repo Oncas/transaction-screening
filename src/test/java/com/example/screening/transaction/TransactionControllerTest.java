@@ -7,6 +7,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +29,7 @@ class TransactionControllerTest {
 	@Test
 	void validTransactionReturns201WithTheSavedTransaction() {
 		given(service.create(any())).willReturn(new TransactionResponse(
-				1L, "ACC-1", new BigDecimal("250.00"), "EUR", "LT", Instant.parse("2026-11-27T10:00:00Z")));
+				1L, "ACC-1", new BigDecimal("250.00"), "EUR", "LT", Instant.parse("2026-11-27T10:00:00Z"), List.of()));
 
 		assertThat(post("""
 				{"accountId": "ACC-1", "amount": 250.00, "currency": "EUR",
