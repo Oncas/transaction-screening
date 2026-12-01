@@ -20,8 +20,11 @@ public class TransactionService {
 	}
 
 	public TransactionResponse create(CreateTransactionRequest request) {
-		Transaction saved = repository.save(request.toEntity());
-		List<RuleHit> hits = screening.screen(saved);
+		Transaction transaction = request.toEntity();
+		// Screen before saving, so rules that look at the account's history
+		// see only earlier transactions, not this one.
+		List<RuleHit> hits = screening.screen(transaction);
+		Transaction saved = repository.save(transaction);
 		return TransactionResponse.from(saved, hits);
 	}
 
