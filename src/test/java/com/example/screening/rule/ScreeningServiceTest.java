@@ -16,7 +16,6 @@ class ScreeningServiceTest {
 	private static final Transaction TRANSACTION =
 			new Transaction("ACC-1", new BigDecimal("25.00"), "EUR", "LT", Instant.parse("2026-11-27T10:00:00Z"));
 
-	// FraudRule has one method, so a lambda can stand in for a rule.
 	private static final FraudRule HITS_A = transaction -> Optional.of(new RuleHit("A", "reason a"));
 	private static final FraudRule HITS_B = transaction -> Optional.of(new RuleHit("B", "reason b"));
 	private static final FraudRule NEVER_HITS = transaction -> Optional.empty();

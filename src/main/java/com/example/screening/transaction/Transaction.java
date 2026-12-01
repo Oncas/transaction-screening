@@ -10,7 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "transactions") // TRANSACTION is a reserved word in SQL
+@Table(name = "transactions")
 public class Transaction {
 
 	@Id
@@ -33,7 +33,6 @@ public class Transaction {
 	private Instant occurredAt;
 
 	protected Transaction() {
-		// for JPA
 	}
 
 	public Transaction(String accountId, BigDecimal amount, String currency, String country, Instant occurredAt) {

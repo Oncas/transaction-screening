@@ -3,48 +3,54 @@ package com.example.screening.transaction;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
-// Starts only JPA and an in-memory database; each test is rolled back.
 @DataJpaTest
 class TransactionRepositoryTest {
 
-	private static final Instant FROM = Instant.parse("2026-11-27T10:00:00Z");
+	private static final String ACCOUNT = "ACC-1";
 
-	private static final Instant TO = Instant.parse("2026-11-27T10:10:00Z");
+	private static final String OTHER_ACCOUNT = "ACC-2";
+
+	private static final Instant WINDOW_START = Instant.parse("2026-11-27T10:00:00Z");
+
+	private static final Instant WINDOW_END = Instant.parse("2026-11-27T10:10:00Z");
+
+	private static final Instant INSIDE_WINDOW = WINDOW_START.plus(Duration.ofMinutes(5));
 
 	@Autowired
 	TransactionRepository repository;
 
 	@Test
 	void countsTheAccountsTransactionsInsideTheWindowIncludingItsEdges() {
-		save("ACC-1", "LT", "2026-11-27T09:59:59Z"); // just before
-		save("ACC-1", "LT", "2026-11-27T10:00:00Z"); // start
-		save("ACC-1", "LT", "2026-11-27T10:05:00Z");
-		save("ACC-1", "LT", "2026-11-27T10:10:00Z"); // end
-		save("ACC-1", "LT", "2026-11-27T10:10:01Z"); // just after
-		save("ACC-2", "LT", "2026-11-27T10:05:00Z"); // other account
+		save(ACCOUNT, "LT", WINDOW_START.minusSeconds(1));
+		save(ACCOUNT, "LT", WINDOW_START);
+		save(ACCOUNT, "LT", INSIDE_WINDOW);
+		save(ACCOUNT, "LT", WINDOW_END);
+		save(ACCOUNT, "LT", WINDOW_END.plusSeconds(1));
+		save(OTHER_ACCOUNT, "LT", INSIDE_WINDOW);
 
-		assertThat(repository.countByAccountIdAndOccurredAtBetween("ACC-1", FROM, TO)).isEqualTo(3);
+		assertThat(repository.countByAccountIdAndOccurredAtBetween(ACCOUNT, WINDOW_START, WINDOW_END)).isEqualTo(3);
 	}
 
 	@Test
 	void findsWhetherTheAccountHasUsedACountry() {
-		save("ACC-1", "LT", "2026-11-27T10:00:00Z");
-		save("ACC-2", "DE", "2026-11-27T10:00:00Z");
+		save(ACCOUNT, "LT", WINDOW_START);
+		save(OTHER_ACCOUNT, "DE", WINDOW_START);
 
-		assertThat(repository.existsByAccountId("ACC-1")).isTrue();
-		assertThat(repository.existsByAccountId("ACC-3")).isFalse();
-		assertThat(repository.existsByAccountIdAndCountry("ACC-1", "LT")).isTrue();
-		assertThat(repository.existsByAccountIdAndCountry("ACC-1", "DE")).isFalse();
+		assertThat(repository.existsByAccountId(ACCOUNT)).isTrue();
+		assertThat(repository.existsByAccountId("ACC-UNKNOWN")).isFalse();
+		assertThat(repository.existsByAccountIdAndCountry(ACCOUNT, "LT")).isTrue();
+		assertThat(repository.existsByAccountIdAndCountry(ACCOUNT, "DE")).isFalse();
 	}
 
-	private void save(String accountId, String country, String occurredAt) {
-		repository.save(new Transaction(accountId, new BigDecimal("10.00"), "EUR", country, Instant.parse(occurredAt)));
+	private void save(String accountId, String country, Instant occurredAt) {
+		repository.save(new Transaction(accountId, new BigDecimal("10.00"), "EUR", country, occurredAt));
 	}
 
 }

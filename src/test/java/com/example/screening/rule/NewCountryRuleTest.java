@@ -40,8 +40,6 @@ class NewCountryRuleTest {
 
 	@Test
 	void doesNotFlagTheFirstTransactionOfAnAccount() {
-		// With no history, every country is new; flagging it would open a
-		// case for every new customer.
 		given(repository.existsByAccountId("ACC-1")).willReturn(false);
 
 		assertThat(rule.check(FROM_GERMANY)).isEmpty();

@@ -12,8 +12,6 @@ import jakarta.validation.constraints.Positive;
 
 public record CreateTransactionRequest(
 		@NotBlank String accountId,
-		// Same limits as the amount column, so a third decimal is rejected
-		// instead of being rounded away by the database.
 		@NotNull @Positive @Digits(integer = 17, fraction = 2) BigDecimal amount,
 		@NotNull @Pattern(regexp = "[A-Z]{3}") String currency,
 		@NotNull @Pattern(regexp = "[A-Z]{2}") String country,

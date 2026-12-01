@@ -40,8 +40,6 @@ class VelocityRuleTest {
 		assertThat(rule.check(TRANSACTION)).isEmpty();
 	}
 
-	// The mock only answers for exactly this account and window; any other
-	// arguments get 0, so a wrong window makes the flagging test fail.
 	private void earlierTransactionsInWindow(long count) {
 		given(repository.countByAccountIdAndOccurredAtBetween("ACC-1", TEN_MINUTES_EARLIER, NOW)).willReturn(count);
 	}

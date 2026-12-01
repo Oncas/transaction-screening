@@ -26,8 +26,6 @@ class LargeAmountRuleTest {
 
 	@Test
 	void comparesByValueNotByScale() {
-		// new BigDecimal("10000").equals(new BigDecimal("10000.00")) is false,
-		// because equals also compares the number of decimals.
 		assertThat(rule.check(transactionOf("10000"))).isEmpty();
 	}
 

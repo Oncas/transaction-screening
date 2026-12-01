@@ -12,7 +12,6 @@ public class ScreeningService {
 
 	private final List<FraudRule> rules;
 
-	// Spring fills this list with every FraudRule bean it finds.
 	public ScreeningService(List<FraudRule> rules) {
 		this.rules = rules;
 	}
