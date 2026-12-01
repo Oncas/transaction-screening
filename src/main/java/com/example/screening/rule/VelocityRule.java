@@ -23,7 +23,13 @@ public class VelocityRule implements FraudRule {
 
 	@Override
 	public Optional<RuleHit> check(Transaction transaction) {
-		return Optional.empty();
+		long earlier = repository.countByAccountIdAndOccurredAtBetween(transaction.getAccountId(),
+				transaction.getOccurredAt().minus(WINDOW), transaction.getOccurredAt());
+		if (earlier < MAX_TRANSACTIONS) {
+			return Optional.empty();
+		}
+		return Optional.of(new RuleHit("VELOCITY", (earlier + 1) + " transactions from account "
+				+ transaction.getAccountId() + " within " + WINDOW.toMinutes() + " minutes"));
 	}
 
 }
