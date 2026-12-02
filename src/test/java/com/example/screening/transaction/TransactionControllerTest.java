@@ -46,9 +46,20 @@ class TransactionControllerTest {
 				{"accountId": "ACC-1", "currency": "EUR",
 				 "country": "LT", "occurredAt": "2026-11-27T10:00:00Z"}
 				"""))
-			.hasStatus(HttpStatus.BAD_REQUEST);
+			.hasStatus(HttpStatus.BAD_REQUEST)
+			.bodyJson()
+			.isLenientlyEqualTo("""
+					{"status": 400, "errors": ["amount: must not be null"]}
+					""");
 
 		verifyNoInteractions(service);
+	}
+
+	@Test
+	void malformedJsonReturns400AsAProblemDetail() {
+		assertThat(post("{not json"))
+			.hasStatus(HttpStatus.BAD_REQUEST)
+			.hasContentType("application/problem+json");
 	}
 
 	@Test
