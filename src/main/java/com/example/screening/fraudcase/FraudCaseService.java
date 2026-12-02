@@ -29,4 +29,11 @@ public class FraudCaseService {
 		return cases.stream().map(FraudCaseResponse::from).toList();
 	}
 
+	@Transactional
+	public FraudCaseResponse changeStatus(Long id, CaseStatus next) {
+		FraudCase fraudCase = repository.findById(id).orElseThrow(() -> new FraudCaseNotFoundException(id));
+		fraudCase.moveTo(next);
+		return FraudCaseResponse.from(fraudCase);
+	}
+
 }
