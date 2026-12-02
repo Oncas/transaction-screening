@@ -49,6 +49,10 @@ public class FraudCase {
 	}
 
 	public void moveTo(CaseStatus next) {
+		if (!status.canMoveTo(next)) {
+			throw new InvalidStatusChangeException(status, next);
+		}
+		status = next;
 	}
 
 	public Long getId() {
