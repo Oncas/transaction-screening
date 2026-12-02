@@ -48,6 +48,9 @@ public class FraudCase {
 		this.status = CaseStatus.OPEN;
 	}
 
+	public void moveTo(CaseStatus next) {
+	}
+
 	public Long getId() {
 		return id;
 	}
