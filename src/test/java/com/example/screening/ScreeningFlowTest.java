@@ -60,15 +60,26 @@ class ScreeningFlowTest {
 		assertThat(fraudCases.count()).isZero();
 	}
 
+	@Test
+	void senderIsNotToldWhichRulesHit() {
+		assertThat(transactionRequest("20000.00"))
+			.hasStatus(HttpStatus.CREATED)
+			.bodyJson()
+			.doesNotHavePath("$.ruleHits");
+	}
+
 	private void postTransaction(String amount) {
-		assertThat(mvc.post()
+		assertThat(transactionRequest(amount)).hasStatus(HttpStatus.CREATED);
+	}
+
+	private MockMvcTester.MockMvcRequestBuilder transactionRequest(String amount) {
+		return mvc.post()
 			.uri("/transactions")
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("""
 					{"accountId": "ACC-1", "amount": %s, "currency": "EUR",
 					 "country": "LT", "occurredAt": "2026-11-27T10:00:00Z"}
-					""".formatted(amount)))
-			.hasStatus(HttpStatus.CREATED);
+					""".formatted(amount));
 	}
 
 }

@@ -33,7 +33,7 @@ public class TransactionService {
 		if (!hits.isEmpty()) {
 			fraudCases.open(saved, hits);
 		}
-		return TransactionResponse.from(saved, hits);
+		return TransactionResponse.from(saved);
 	}
 
 }
