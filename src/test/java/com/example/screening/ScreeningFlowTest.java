@@ -41,6 +41,19 @@ class ScreeningFlowTest {
 	}
 
 	@Test
+	void openCasesShowTheirTransactionAndEveryRuleThatHit() {
+		postTransaction("20000.00");
+
+		assertThat(mvc.get().uri("/cases?status=OPEN"))
+			.hasStatus(HttpStatus.OK)
+			.bodyJson()
+			.isLenientlyEqualTo("""
+					[{"status": "OPEN", "accountId": "ACC-1", "amount": 20000.00,
+					  "ruleHits": [{"rule": "LARGE_AMOUNT"}]}]
+					""");
+	}
+
+	@Test
 	void cleanTransactionOpensNoCase() {
 		postTransaction("25.00");
 
